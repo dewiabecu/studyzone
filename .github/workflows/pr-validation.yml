@@ -53,11 +53,11 @@ jobs:
             // Check for testing section with content
             const testingMatch = body.match(/##\s*Testing\s*\n\n([\s\S]+?)(?=\n##|\Z)/i);
             const testingContent = testingMatch ? testingMatch[1].trim() : '';
-            const isNASection = /^\s*N\/A\s*[-:]/.test(testingContent);
-            const testingHasContent = testingContent.length > 0 && 
-                                      !testingContent.includes('What checks were run') &&
-                                      !testingContent.includes('For code changes:');
-            const hasValidTesting = testingHasContent || isNASection;
+            const hasValidTesting = testingContent.length > 0 && 
+                                    !testingContent.includes('What checks were run') &&
+                                    !testingContent.includes('For code changes:') &&
+                                    !testingContent.includes('For docs') &&
+                                    !testingContent.includes('For docs/config changes');
             if (hasValidTesting) {
               checks.testing = true;
               results.push('✅ Testing section has content');
