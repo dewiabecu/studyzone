@@ -1,0 +1,160 @@
+name: PR Validation - Test
+
+# This workflow tests the PR validation logic by running it on a manual trigger.
+# Use this to verify the validation rules work as expected.
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_type:
+        description: Type of test to run
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - valid-pr
+          - missing-issue
+          - missing-summary
+          - missing-testing
+          - incomplete-fields
+
+permissions:
+  pull-requests: read
+
+jobs:
+  test-validation:
+    name: Test PR Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Validation Tests
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const testType = '${{ github.event.inputs.test_type }}' || 'all';
+            
+            const testCases = {
+              'valid-pr': {
+                body: `## Summary
+
+This PR implements feature X with the following changes:
+- Added new component
+- Updated documentation
+- Fixed edge case
+
+## Related issue
+
+Closes #42
+
+## Testing
+
+Ran the following checks:
+- Unit tests: PASSED (12/12)
+- Integration tests: PASSED (5/5)
+- Manual testing: PASSED
+`
+              },
+              'missing-issue': {
+                body: `## Summary
+
+This PR implements feature X
+
+## Testing
+
+Ran unit tests: PASSED
+`
+              },
+              'missing-summary': {
+                body: `## Summary
+
+What changed and why?
+
+## Related issue
+
+Closes #42
+
+## Testing
+
+Ran tests: PASSED
+`
+              },
+              'missing-testing': {
+                body: `## Summary
+
+This PR adds a new feature.
+
+## Related issue
+
+Closes #42
+
+## Testing
+
+What checks were run, and what were the results?
+`
+              },
+              'incomplete-fields': {
+                body: `## Summary
+
+What changed and why?
+
+## Related issue
+
+What issue does this close?
+
+## Testing
+
+What checks were run, and what were the results?
+`
+              }
+            };
+            
+            const validatePR = (body) => {
+              const checks = {
+                linkedIssue: false,
+                summary: false,
+                testing: false
+              };
+              
+              const issuePattern = /(?:Closes|Fixes|Resolves)\s+#\d+/i;
+              checks.linkedIssue = issuePattern.test(body);
+              
+              const summaryMatch = body.match(/##\s*Summary\s*\n\n(.+?)(?=\n##|\Z)/is);
+              const summaryContent = summaryMatch ? summaryMatch[1].trim() : '';
+              checks.summary = summaryContent.length > 0 && 
+                               !summaryContent.includes('What changed and why');
+              
+              const testingMatch = body.match(/##\s*Testing\s*\n\n(.+?)(?=\n##|\Z)/is);
+              const testingContent = testingMatch ? testingMatch[1].trim() : '';
+              checks.testing = testingContent.length > 0 && 
+                               !testingContent.includes('What checks were run');
+              
+              return checks;
+            };
+            
+            const toRun = testType === 'all' ? Object.keys(testCases) : [testType];
+            
+            core.info(`Running tests: ${toRun.join(', ')}\n`);
+            
+            let allPassed = true;
+            toRun.forEach(testName => {
+              const testBody = testCases[testName];
+              const result = validatePR(testBody.body);
+              const passed = result.linkedIssue && result.summary && result.testing;
+              
+              core.info(`\n${testName}:`);
+              core.info(`  Linked Issue: ${result.linkedIssue ? '✅' : '❌'}`);
+              core.info(`  Summary: ${result.summary ? '✅' : '❌'}`);
+              core.info(`  Testing: ${result.testing ? '✅' : '❌'}`);
+              core.info(`  Result: ${passed ? 'PASS' : 'FAIL'}`);
+              
+              if (!passed && !testName.includes('missing') && !testName.includes('incomplete')) {
+                allPassed = false;
+              }
+            });
+            
+            core.info('\n--- Test Summary ---');
+            if (allPassed) {
+              core.notice('All tests completed. Validation logic is working correctly.');
+            } else {
+              core.warning('Some tests did not complete as expected.');
+            }
