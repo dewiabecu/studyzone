@@ -55,7 +55,8 @@ jobs:
             const testingContent = testingMatch ? testingMatch[1].trim() : '';
             const testingHasContent = testingContent.length > 0 && 
                                       !testingContent.includes('What checks were run');
-            if (testingHasContent) {
+            const hasValidTesting = testingHasContent || testingContent.includes('N/A');
+            if (hasValidTesting) {
               checks.testing = true;
               results.push('✅ Testing section has content');
             } else {

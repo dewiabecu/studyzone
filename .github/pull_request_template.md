@@ -8,4 +8,5 @@
 
 ## Testing
 
-<!-- What checks were run, and what were the results? -->
+<!-- For code changes: What checks were run, and what were the results? -->
+<!-- For docs/config changes: N/A - Brief explanation -->
