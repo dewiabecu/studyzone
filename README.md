@@ -1,8 +1,8 @@
 # StudyZone
 
-Automatically generate practice exam questions from your study materials. Upload a PDF, and StudyZone uses AI to create multiple-choice questions for rapid knowledge reinforcement.
+StudyZone is a planned application for generating practice exam questions from study materials. It aims to use AI to create multiple-choice questions from uploaded PDFs.
 
-## Features 
+## Planned Features
 
 - **PDF Upload**: Upload your study materials as PDF files
 - **AI-Powered Question Generation**: Automatically generate 4-option multiple-choice questions from your material
@@ -12,36 +12,14 @@ Automatically generate practice exam questions from your study materials. Upload
 
 ## Quick Start
 
-### Prerequisites
-
-- .NET 8.0 or later
-- Node.js 22 or later (for development tools)
-- SQLite (included with .NET)
-
-### Installation
-
-1. Clone the repository:
+The repository currently contains project documentation only; there is no application to build or run yet. Clone the repository to read the documentation:
 
 ```bash
 git clone https://github.com/dewiabecu/studyzone.git
 cd studyzone
 ```
 
-2. Build the project:
-
-```bash
-dotnet build
-```
-
-3. Run the application:
-
-```bash
-dotnet run
-```
-
-4. Open your browser and navigate to `https://localhost:5001` (or the port shown in your terminal)
-
-## Technology Stack
+## Planned Technology Stack
 
 | Component | Technology |
 |-----------|-----------|
@@ -49,7 +27,7 @@ dotnet run
 | **Backend** | ASP.NET Core with Razor Pages |
 | **Database** | SQLite with Entity Framework Core |
 
-## How It Works
+## Planned Workflow
 
 1. Upload a PDF file containing your study material
 2. The system extracts text from the PDF
@@ -60,7 +38,7 @@ dotnet run
 
 ## MVP Scope
 
-This is the Minimum Viable Product (MVP) release. The following features are intentionally excluded and planned for future versions:
+The Minimum Viable Product (MVP) is planned and has not yet been released. The following features are intentionally excluded from the MVP and planned for future versions:
 
 - User authentication and authorization
 - User response tracking and analytics
