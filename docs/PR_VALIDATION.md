@@ -16,7 +16,8 @@ The action checks that pull requests contain:
 
 3. **Testing** _(required)_
    - The `## Testing` section must contain meaningful content
-   - Should document what checks were run and their results
+   - For **code changes**: Document what checks were run and their results
+   - For **docs/config changes**: Can be `N/A - Brief explanation` (e.g., "N/A - Documentation only")
 
 4. **Copilot Review** _(requested)_
    - Should have a Copilot review submitted
@@ -38,6 +39,7 @@ The workflow runs automatically when:
 
 Use the PR template in [pull_request_template.md](pull_request_template.md) and fill in all sections:
 
+**Code PR example:**
 ```markdown
 ## Summary
 
@@ -53,6 +55,36 @@ Ran the following checks:
 - Unit tests: PASSED (8/8 tests)
 - Component visual tests: PASSED
 - Manual testing on Chrome and Firefox: PASSED
+```
+
+**Documentation PR example:**
+```markdown
+## Summary
+
+Updated API documentation with examples for all authentication endpoints.
+
+## Related issue
+
+Closes #50
+
+## Testing
+
+N/A - Documentation only
+```
+
+**Configuration/Workflow PR example:**
+```markdown
+## Summary
+
+Added PR validation workflow to enforce quality standards.
+
+## Related issue
+
+Closes #60
+
+## Testing
+
+N/A - Configuration change. Tested with pr-validation-test.yml workflow.
 ```
 
 ### Viewing Validation Results
@@ -73,9 +105,11 @@ Ran the following checks:
 - Remove the placeholder text "What changed and why?"
 
 **"Testing section is empty"**
-- Document the checks you ran (unit tests, manual testing, etc.)
-- Include the results (PASSED/FAILED)
-- Remove the placeholder text "What checks were run, and what were the results?"
+- For code changes: Document the checks you ran (unit tests, manual testing, etc.)
+  - Include the results (PASSED/FAILED)
+  - Remove the placeholder text "What checks were run, and what were the results?"
+- For docs/config changes: Use "N/A - Brief explanation"
+  - Example: "N/A - Documentation only" or "N/A - Configuration change"
 
 **"No Copilot review"**
 - This is a warning, not a blocker
