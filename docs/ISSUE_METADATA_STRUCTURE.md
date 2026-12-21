@@ -236,6 +236,17 @@ To link blocking relationships:
 
 ---
 
+## Related Documentation
+
+For pull request metadata structure, validation, and creation guidelines, see: **[PR Metadata Structure](./PR_METADATA_STRUCTURE.md)**
+
+**Important:** Refer to PR_METADATA_STRUCTURE.md for exact validation rules. The validation is based on regex patterns in `.github/workflows/pr-validation.yml` and requires:
+- Summary section with meaningful content (not empty, not placeholder text)
+- Testing section with meaningful content (actual test results or "N/A - [explanation]")
+- Linked issue using "Closes #XX", "Fixes #XX", or "Resolves #XX"
+
+---
+
 ## Sub-Issue Linking Convention
 
 ### Acceptance Criteria with Sub-Issues
