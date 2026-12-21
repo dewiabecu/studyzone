@@ -2,7 +2,7 @@
 
 Automatically generate practice exam questions from your study materials. Upload a PDF, and StudyZone uses AI to create multiple-choice questions for rapid knowledge reinforcement.
 
-## Features
+## Features 
 
 - **PDF Upload**: Upload your study materials as PDF files
 - **AI-Powered Question Generation**: Automatically generate 4-option multiple-choice questions from your material
