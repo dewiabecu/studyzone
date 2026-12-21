@@ -30,7 +30,7 @@ jobs:
             const results = [];
             
             // Check for summary section with content
-            const summaryMatch = body.match(/##\s*Summary\s*\n\n(.+?)(?=\n##|\Z)/is);
+            const summaryMatch = body.match(/##\s*Summary\s*\n(.+?)(?=\n##|\Z)/is);
             const summaryContent = summaryMatch ? summaryMatch[1].trim() : '';
             const summaryHasContent = summaryContent.length > 0 && 
                                       !summaryContent.includes('What changed and why');
@@ -42,7 +42,7 @@ jobs:
             }
             
             // Check for related issue section with linked issue
-            const relatedIssueMatch = body.match(/##\s*Related\s+issue\s*\n\n(.+?)(?=\n##|\Z)/is);
+            const relatedIssueMatch = body.match(/##\s*Related\s+issue\s*\n(.+?)(?=\n##|\Z)/is);
             const relatedIssueContent = relatedIssueMatch ? relatedIssueMatch[1].trim() : '';
             const hasLinkedIssue = /(?:Closes|Fixes|Resolves)\s+#\d+/i.test(relatedIssueContent);
             if (hasLinkedIssue && relatedIssueContent.length > 0) {
@@ -53,7 +53,7 @@ jobs:
             }
             
             // Check for testing section with content
-            const testingMatch = body.match(/##\s*Testing\s*\n\n([\s\S]+?)(?=\n##|$)/i);
+            const testingMatch = body.match(/##\s*Testing\s*\n([\s\S]+?)(?=\n##|$)/i);
             const testingContent = testingMatch ? testingMatch[1].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
             const hasValidTesting = testingContent.length > 0 && 
                                     (!testingContent.includes('What checks were run') || /n\/a/i.test(testingContent));
