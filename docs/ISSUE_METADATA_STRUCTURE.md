@@ -236,6 +236,39 @@ To link blocking relationships:
 
 ---
 
+## Sub-Issue Linking Convention
+
+### Acceptance Criteria with Sub-Issues
+
+When an issue has acceptance criteria that map to independent sub-issues, **always include the issue link in brackets beside the criterion text**. This provides quick navigation and makes relationships explicit.
+
+**Format:**
+```
+## Acceptance criteria
+
+- [ ] Criterion description [#XX](https://github.com/dewiabecu/studyzone/issues/XX)
+- [ ] Another criterion [#YY](https://github.com/dewiabecu/studyzone/issues/YY)
+```
+
+**Example:**
+```
+## Acceptance criteria
+
+- [ ] Quality Review Agent core configuration [#57](https://github.com/dewiabecu/studyzone/issues/57)
+- [ ] Agent invocation for issue reviews [#58](https://github.com/dewiabecu/studyzone/issues/58)
+- [ ] Agent invocation for pull request reviews [#59](https://github.com/dewiabecu/studyzone/issues/59)
+- [ ] Meaningful feedback validation [#60](https://github.com/dewiabecu/studyzone/issues/60)
+- [ ] Development workflow integration [#61](https://github.com/dewiabecu/studyzone/issues/61)
+```
+
+**Benefits:**
+- Clear parent-child relationships at a glance
+- Quick navigation to sub-issues without searching
+- Automatic linking helps with issue dependency tracking
+- Makes acceptance criteria independently verifiable
+
+---
+
 ## Usage Guidelines
 
 ### For Developers
