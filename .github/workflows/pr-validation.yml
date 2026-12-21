@@ -1,0 +1,100 @@
+name: PR Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate-pr:
+    name: Validate PR Contents
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR Contents
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const body = pr.body || '';
+            const checks = {
+              linkedIssue: false,
+              summary: false,
+              testing: false,
+              copilotReview: false
+            };
+            
+            const results = [];
+            
+            // Check for linked issue
+            const issuePattern = /(?:Closes|Fixes|Resolves)\s+#\d+/i;
+            if (issuePattern.test(body)) {
+              checks.linkedIssue = true;
+              results.push('✅ Linked issue found');
+            } else {
+              results.push('❌ No linked issue (use "Closes #123", "Fixes #123", or "Resolves #123")');
+            }
+            
+            // Check for summary section with content
+            const summaryMatch = body.match(/##\s*Summary\s*\n\n(.+?)(?=\n##|\Z)/is);
+            const summaryContent = summaryMatch ? summaryMatch[1].trim() : '';
+            const summaryHasContent = summaryContent.length > 0 && 
+                                      !summaryContent.includes('What changed and why');
+            if (summaryHasContent) {
+              checks.summary = true;
+              results.push('✅ Summary section has content');
+            } else {
+              results.push('❌ Summary section is empty or missing (required)');
+            }
+            
+            // Check for testing section with content
+            const testingMatch = body.match(/##\s*Testing\s*\n\n(.+?)(?=\n##|\Z)/is);
+            const testingContent = testingMatch ? testingMatch[1].trim() : '';
+            const testingHasContent = testingContent.length > 0 && 
+                                      !testingContent.includes('What checks were run');
+            const hasValidTesting = testingHasContent || testingContent.includes('N/A');
+            if (hasValidTesting) {
+              checks.testing = true;
+              results.push('✅ Testing section has content');
+            } else {
+              results.push('❌ Testing section is empty or missing (required)');
+            }
+            
+            // Check for Copilot review (requested or completed)
+            const reviewPromises = await github.rest.pulls.listReviews({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number
+            });
+            
+            const reviews = reviewPromises.data || [];
+            const copilotReview = reviews.some(review => 
+              review.user && review.user.login && review.user.login.includes('copilot') ||
+              review.body && review.body.includes('Copilot')
+            );
+            
+            if (copilotReview) {
+              checks.copilotReview = true;
+              results.push('✅ Copilot review completed or requested');
+            } else {
+              results.push('⚠️  No Copilot review yet (request with /review)');
+            }
+            
+            // Log results
+            core.info('PR Validation Results:');
+            results.forEach(r => core.info(r));
+            
+            // Fail if any required check failed
+            const allPassed = checks.linkedIssue && checks.summary && checks.testing;
+            if (!allPassed) {
+              const failedChecks = Object.keys(checks)
+                .filter(k => !checks[k] && k !== 'copilotReview')
+                .map(k => `  - ${k}`)
+                .join('\n');
+              core.setFailed(`PR validation failed:\n${failedChecks}`);
+            } else {
+              core.notice('All required PR validations passed!');
+            }
