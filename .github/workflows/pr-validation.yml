@@ -51,13 +51,10 @@ jobs:
             }
             
             // Check for testing section with content
-            const testingMatch = body.match(/##\s*Testing\s*\n\n([\s\S]+?)(?=\n##|\Z)/i);
-            const testingContent = testingMatch ? testingMatch[1].trim() : '';
+            const testingMatch = body.match(/##\s*Testing\s*\n\n([\s\S]+?)(?=\n##|$)/i);
+            const testingContent = testingMatch ? testingMatch[1].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
             const hasValidTesting = testingContent.length > 0 && 
-                                    !testingContent.includes('What checks were run') &&
-                                    !testingContent.includes('For code changes:') &&
-                                    !testingContent.includes('For docs') &&
-                                    !testingContent.includes('For docs/config changes');
+                                    !testingContent.includes('What checks were run');
             if (hasValidTesting) {
               checks.testing = true;
               results.push('✅ Testing section has content');
