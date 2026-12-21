@@ -46,6 +46,21 @@ The Minimum Viable Product (MVP) is planned and has not yet been released. The f
 - Support for file formats other than PDF
 - Internal knowledge layer with curated questions
 
+## Development Status
+
+**Current Phase**: Sprint Planning (Pilot Target: Mid-January 2027)
+
+The application is currently in the planning phase. Development begins Week 1 (Dec 23–29, 2026).
+
+**Sprint Timeline:**
+- **Sprint 1** (Dec 23–29): Foundation & infrastructure
+- **Sprint 2** (Jan 6–12): PDF extraction & database
+- **Sprint 3** (Jan 13–19): OpenAI integration & generation
+- **Sprint 4** (Jan 20–26): UI & results display
+- **Pilot** (Jan 27–31): Testing & validation
+
+See [docs/SPRINT_PLANNING_ANALYSIS.md](./docs/SPRINT_PLANNING_ANALYSIS.md) for detailed sprint breakdown, risk analysis, and roadmap.
+
 ## Contributing
 
 We welcome contributions! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on our workflow, branch naming conventions, and how to run checks.

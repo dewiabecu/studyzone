@@ -57,11 +57,15 @@ Improve student study efficiency by automatically generating practice exam quest
 
 | Decision | Context | Status |
 |----------|---------|--------|
-| **AI Question Generation Service** | Which LLM provider or API? (OpenAI, Azure OpenAI, Anthropic, etc.) | 🔄 Pending |
+| **AI Question Generation Service** | OpenAI API (via Copilot SDK); cost per exam < €1 validated in Sprint 3 | ✅ Decided: OpenAI |
+| **Generation Timeout** | Must complete within 60 seconds for pilot; async processing required | ✅ Confirmed: 60s |
+| **Question Generation Target** | Approximately 40 questions per exam with 4 options + 1 correct answer | ✅ Confirmed |
+| **Concurrent Users (Pilot)** | MVP target for pilot testing | ✅ Confirmed: 10 users |
+| **File Upload Size Limit** | PDF file size limit for uploads | ✅ Confirmed: 10 MB |
 | **Authentication Mechanism** | Once auth is in scope, which pattern? (JWT, OAuth, identity provider) | 🔄 Deferred to post-MVP |
 | **Question Type Abstraction** | How should the data model and API accommodate new question types? | 🔄 Pending architecture design |
 | **Knowledge Layer Design** | When transitioning to internal knowledge sourcing, how to structure and index content? | 🔄 Future phase planning |
-| **Performance & Scale** | Expected user concurrency, question volume, and response time requirements? | 🔄 Pending requirements |
+| **Performance & Scale** | Expected user concurrency, question volume, and response time requirements? | 🔄 Pending requirements (10 users pilot) |
 | **Future Azure Architecture** | Which Azure hosting and database services should be used? | 🔄 Deferred to deployment planning |
 
 ## 7. MVP User Flow
