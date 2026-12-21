@@ -236,6 +236,50 @@ To link blocking relationships:
 
 ---
 
+## Related Documentation
+
+For pull request metadata structure, validation, and creation guidelines, see: **[PR Metadata Structure](./PR_METADATA_STRUCTURE.md)**
+
+**Important:** Refer to PR_METADATA_STRUCTURE.md for exact validation rules. The validation is based on regex patterns in `.github/workflows/pr-validation.yml` and requires:
+- Summary section with meaningful content (not empty, not placeholder text)
+- Testing section with meaningful content (actual test results or "N/A - [explanation]")
+- Linked issue using "Closes #XX", "Fixes #XX", or "Resolves #XX"
+
+---
+
+## Sub-Issue Linking Convention
+
+### Acceptance Criteria with Sub-Issues
+
+When an issue has acceptance criteria that map to independent sub-issues, **always include the issue link in brackets beside the criterion text**. This provides quick navigation and makes relationships explicit.
+
+**Format:**
+```
+## Acceptance criteria
+
+- [ ] Criterion description [#XX](https://github.com/dewiabecu/studyzone/issues/XX)
+- [ ] Another criterion [#YY](https://github.com/dewiabecu/studyzone/issues/YY)
+```
+
+**Example:**
+```
+## Acceptance criteria
+
+- [ ] Quality Review Agent core configuration [#57](https://github.com/dewiabecu/studyzone/issues/57)
+- [ ] Agent invocation for issue reviews [#58](https://github.com/dewiabecu/studyzone/issues/58)
+- [ ] Agent invocation for pull request reviews [#59](https://github.com/dewiabecu/studyzone/issues/59)
+- [ ] Meaningful feedback validation [#60](https://github.com/dewiabecu/studyzone/issues/60)
+- [ ] Development workflow integration [#61](https://github.com/dewiabecu/studyzone/issues/61)
+```
+
+**Benefits:**
+- Clear parent-child relationships at a glance
+- Quick navigation to sub-issues without searching
+- Automatic linking helps with issue dependency tracking
+- Makes acceptance criteria independently verifiable
+
+---
+
 ## Usage Guidelines
 
 ### For Developers

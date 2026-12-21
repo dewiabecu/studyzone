@@ -115,18 +115,23 @@ What checks were run, and what were the results?
                 testing: false
               };
               
-              const issuePattern = /(?:Closes|Fixes|Resolves)\s+#\d+/i;
-              checks.linkedIssue = issuePattern.test(body);
-              
-              const summaryMatch = body.match(/##\s*Summary\s*\n\n(.+?)(?=\n##|\Z)/is);
+              // Check for summary section with content
+              const summaryMatch = body.match(/##\s*Summary\s*\n(.+?)(?=\n##|\Z)/is);
               const summaryContent = summaryMatch ? summaryMatch[1].trim() : '';
               checks.summary = summaryContent.length > 0 && 
                                !summaryContent.includes('What changed and why');
               
-              const testingMatch = body.match(/##\s*Testing\s*\n\n(.+?)(?=\n##|\Z)/is);
-              const testingContent = testingMatch ? testingMatch[1].trim() : '';
+              // Check for related issue section with linked issue
+              const relatedIssueMatch = body.match(/##\s*Related\s+issue\s*\n(.+?)(?=\n##|\Z)/is);
+              const relatedIssueContent = relatedIssueMatch ? relatedIssueMatch[1].trim() : '';
+              const hasLinkedIssue = /(?:Closes|Fixes|Resolves)\s+#\d+/i.test(relatedIssueContent);
+              checks.linkedIssue = hasLinkedIssue && relatedIssueContent.length > 0;
+              
+              // Check for testing section with content
+              const testingMatch = body.match(/##\s*Testing\s*\n([\s\S]+?)(?=\n##|$)/i);
+              const testingContent = testingMatch ? testingMatch[1].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
               checks.testing = testingContent.length > 0 && 
-                               !testingContent.includes('What checks were run');
+                               (!testingContent.includes('What checks were run') || /n\/a/i.test(testingContent));
               
               return checks;
             };

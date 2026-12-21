@@ -29,17 +29,8 @@ jobs:
             
             const results = [];
             
-            // Check for linked issue
-            const issuePattern = /(?:Closes|Fixes|Resolves)\s+#\d+/i;
-            if (issuePattern.test(body)) {
-              checks.linkedIssue = true;
-              results.push('✅ Linked issue found');
-            } else {
-              results.push('❌ No linked issue (use "Closes #123", "Fixes #123", or "Resolves #123")');
-            }
-            
             // Check for summary section with content
-            const summaryMatch = body.match(/##\s*Summary\s*\n\n(.+?)(?=\n##|\Z)/is);
+            const summaryMatch = body.match(/##\s*Summary\s*\n(.+?)(?=\n##|\Z)/is);
             const summaryContent = summaryMatch ? summaryMatch[1].trim() : '';
             const summaryHasContent = summaryContent.length > 0 && 
                                       !summaryContent.includes('What changed and why');
@@ -50,17 +41,29 @@ jobs:
               results.push('❌ Summary section is empty or missing (required)');
             }
             
+            // Check for related issue section with linked issue
+            const relatedIssueMatch = body.match(/##\s*Related\s+issue\s*\n(.+?)(?=\n##|\Z)/is);
+            const relatedIssueContent = relatedIssueMatch ? relatedIssueMatch[1].trim() : '';
+            const hasLinkedIssue = /(?:Closes|Fixes|Resolves)\s+#\d+/i.test(relatedIssueContent);
+            if (hasLinkedIssue && relatedIssueContent.length > 0) {
+              checks.linkedIssue = true;
+              results.push('✅ Related issue section has linked issue');
+            } else {
+              results.push('❌ Related issue section is empty or missing (required)');
+            }
+            
             // Check for testing section with content
-            const testingMatch = body.match(/##\s*Testing\s*\n\n([\s\S]+?)(?=\n##|$)/i);
+            const testingMatch = body.match(/##\s*Testing\s*\n([\s\S]+?)(?=\n##|$)/i);
             const testingContent = testingMatch ? testingMatch[1].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
             const hasValidTesting = testingContent.length > 0 && 
-                                    !testingContent.includes('What checks were run');
+                                    (!testingContent.includes('What checks were run') || /n\/a/i.test(testingContent));
             if (hasValidTesting) {
               checks.testing = true;
               results.push('✅ Testing section has content');
             } else {
               results.push('❌ Testing section is empty or missing (required)');
             }
+
             
             // Check for Copilot review (requested or completed)
             const reviewPromises = await github.rest.pulls.listReviews({
