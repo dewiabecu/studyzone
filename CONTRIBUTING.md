@@ -24,3 +24,13 @@ Use lowercase, descriptive names with hyphens:
 - Keep commits focused and use short, descriptive messages.
 - Keep pull requests focused and explain what changed and why.
 - Record checks performed and their results, or explain what was not run.
+
+## Checks
+
+Run the Markdown check locally with Node.js and npm:
+
+```powershell
+npx.cmd --yes markdownlint-cli2@0.18.1 "**/*.md"
+```
+
+GitHub Actions runs the same check on pull requests and pushes to `main`.

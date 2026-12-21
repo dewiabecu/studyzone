@@ -19,7 +19,7 @@ This document provides detailed user stories, acceptance criteria, and constrain
 - System validates that the uploaded file is a valid PDF
 - System extracts text content from the PDF
 - User receives confirmation that the file was uploaded successfully
-- System stores the PDF/extracted content in SQL Server for processing
+- System stores the PDF/extracted content locally for processing
 - System handles upload errors gracefully (invalid format, corrupted file, storage failure)
 
 ---
@@ -33,10 +33,10 @@ This document provides detailed user stories, acceptance criteria, and constrain
 
 **Acceptance Criteria:**
 - System sends extracted PDF content to AI question generation service
-- System generates at least 20 multiple-choice questions from the material
+- System targets approximately 40 multiple-choice questions per practice exam
 - Each question has exactly 4 options with 1 correct answer
 - Questions are semantically relevant to the uploaded material
-- System stores all generated questions in SQL Server with metadata (source material, correct answer, difficulty level if available)
+- System stores all generated questions in SQLite with metadata (source material, correct answer, difficulty level if available)
 - Generation completes within [TBD: time limit, e.g., 2 minutes]
 - User receives notification when question generation is complete
 - System handles AI service failures gracefully with user-friendly error messages
@@ -51,11 +51,11 @@ This document provides detailed user stories, acceptance criteria, and constrain
 **Related Requirements:** FR3, FR4 (Must)
 
 **Acceptance Criteria:**
-- System randomly selects 20 questions from the stored question pool
+- System retrieves questions for a practice exam, targeting approximately 40 questions
 - Questions are displayed clearly with all 4 options visible
 - Each question displays all 4 multiple-choice options clearly
 - User can distinguish between selected and unselected options
-- Questions remain consistent throughout the session (same 20 questions)
+- Questions remain consistent throughout the session
 - Questions load within 1 second
 
 ---
@@ -105,7 +105,7 @@ This document provides detailed user stories, acceptance criteria, and constrain
 - System must enforce file size limits [TBD: e.g., 10MB max]
 - System must extract plain text from PDF (handle multi-page documents)
 - System must handle PDF extraction errors gracefully with user feedback
-- System must store uploaded file reference and extracted text in SQL Server
+- System must store uploaded file reference and extracted text in SQLite
 - File storage path must be outside web root for security
 
 **Error Cases:**
@@ -118,11 +118,11 @@ This document provides detailed user stories, acceptance criteria, and constrain
 
 ### FR2: AI Question Generation
 
-**Overview:** System generates 20+ multiple-choice questions from extracted material
+**Overview:** System generates multiple-choice questions from extracted material, targeting approximately 40 per exam
 
 **Requirements:**
 - System must integrate with an AI service (LLM) to generate questions
-- AI prompt must instruct generation of exactly 20+ multiple-choice questions
+- AI prompt targets approximately 40 multiple-choice questions per exam
 - Each question must have exactly 4 options with 1 marked as correct
 - Generated questions must be semantically relevant to source material
 - Generated questions must be stored with metadata (content, options, correct answer, source material ID)
@@ -144,9 +144,9 @@ This document provides detailed user stories, acceptance criteria, and constrain
 **Overview:** Questions stored in database, retrievable efficiently
 
 **Requirements:**
-- System must persist all generated questions in SQL Server
+- System must persist all generated questions in SQLite
 - Questions must be retrievable by source material ID
-- System must support querying a random subset of 20 questions
+- System must support retrieving questions for a practice exam
 - Database schema must be extensible for future question types
 - Queries must complete within 1 second
 
@@ -187,7 +187,7 @@ This document provides detailed user stories, acceptance criteria, and constrain
 - System must compare user selections against correct answers
 - System must display results showing correct vs. selected answers
 - System must clearly indicate which answers were correct (✓) and incorrect (✗)
-- Results must display for all 20 questions
+- Results must display for all questions in the exam
 - User must be able to review results without time pressure
 - MVP: No scoring, percentages, or detailed feedback
 
@@ -231,7 +231,7 @@ This document provides detailed user stories, acceptance criteria, and constrain
 **Concurrent Users:** Support [TBD: estimated concurrent users, e.g., 100 concurrent users] simultaneously
 
 **Database:**
-- SQL Server supports [TBD: estimated question volume, e.g., 10,000 questions per user]
+- SQLite supports the MVP's question volume [TBD]
 - Indexes optimized for random question selection
 - Connection pooling configured appropriately
 
@@ -275,7 +275,7 @@ This document provides detailed user stories, acceptance criteria, and constrain
 **Data Storage:**
 - Uploaded PDFs stored securely in database/file system
 - Connection strings use environment variables (not hardcoded)
-- SQL Server connection uses encryption
+- Protect the local SQLite database file with appropriate filesystem permissions
 
 **MVP Limitation:**
 - No authentication required (single-user/anonymous access)
@@ -354,14 +354,14 @@ This document provides detailed user stories, acceptance criteria, and constrain
 ### Confirmed Constraints
 - **Backend:** ASP.NET Core with Razor Pages/Components
 - **Frontend:** HTML, SCSS, JavaScript
-- **Database:** SQL Server
-- **Hosting:** Azure App Service
+- **Database:** SQLite with Entity Framework Core
+- **Hosting:** Local for MVP; Azure planned later, services TBD
 - **Question Generation:** External AI service (provider TBD)
 
 ### Design Decisions
-- **Question Storage:** Relational database (SQL Server)
+- **Question Storage:** Relational database (SQLite)
 - **Session Management:** In-memory for MVP (single instance) or distributed cache for multi-instance
-- **File Storage:** Local file system or Azure Blob Storage
+- **File Storage:** Local file system for MVP; cloud storage to be considered later
 - **Question Generation:** Asynchronous background job or synchronous API call with timeout
 
 ---
@@ -400,7 +400,7 @@ This document provides detailed user stories, acceptance criteria, and constrain
 
 **User Environment:**
 - Users have basic web browser access (Chrome, Firefox, Safari, Edge)
-- Internet connectivity to access web app and AI service
+- Local browser access to the app and internet connectivity for the AI service
 
 **Data Assumptions:**
 - Uploaded PDFs contain extractable text (not scanned images requiring OCR)
@@ -409,8 +409,8 @@ This document provides detailed user stories, acceptance criteria, and constrain
 
 **Service Assumptions:**
 - AI service (LLM API) is available and responsive
-- SQL Server is properly configured and accessible
-- Azure App Service infrastructure is operational
+- The SQLite database file is accessible locally
+- Azure infrastructure is not required for the local MVP
 
 **Deployment Assumptions:**
 - File storage location accessible from app server

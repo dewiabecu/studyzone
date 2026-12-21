@@ -23,10 +23,10 @@
         ┌────────────────────┼────────────────────┐
         │                    │                    │
         ▼                    ▼                    ▼
-   ┌─────────┐    ┌──────────────────┐    ┌────────────────┐
-   │SQL Server│    │ AI Service (LLM) │    │ File Storage   │
-   │Database  │    │ (OpenAI/Azure)   │    │ (Local/Blob)   │
-   └─────────┘    └──────────────────┘    └────────────────┘
+   ┌──────────────┐    ┌──────────────────┐    ┌────────────────┐
+   │SQLite        │    │ AI Service (LLM) │    │ File Storage   │
+   │Database      │    │ (Provider TBD)   │    │ (Local)        │
+   └──────────────┘    └──────────────────┘    └────────────────┘
 ```
 
 ### Component Responsibilities
@@ -38,7 +38,7 @@
 | **Upload Service** | Receive PDF, extract text, trigger question generation |
 | **Question Generation Service** | Call AI API, process responses, store in database |
 | **Question Display Service** | Retrieve questions, manage session state, present to user |
-| **SQL Server** | Persist study materials, questions, session data |
+| **SQLite** | Persist study materials and questions locally |
 | **AI Service** | Generate multiple-choice questions from text (external) |
 | **File Storage** | Store uploaded PDF files and extracted content |
 
@@ -80,68 +80,9 @@ Session (MVP: in-memory or optional persistence)
 └── userAnswers (in-memory during session)
 ```
 
-### SQL Server Table Definitions
+### Database Implementation
 
-#### Table: StudyMaterial
-```sql
-CREATE TABLE StudyMaterial (
-    Id INT PRIMARY KEY IDENTITY(1,1),
-    FileName NVARCHAR(255) NOT NULL,
-    UploadedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-    ExtractedText NVARCHAR(MAX) NOT NULL,
-    FileStoragePath NVARCHAR(500),
-    Status NVARCHAR(50) NOT NULL DEFAULT 'uploaded', -- 'uploaded', 'processing', 'completed', 'failed'
-    ProcessingError NVARCHAR(MAX),
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-);
-```
-
-#### Table: Question
-```sql
-CREATE TABLE Question (
-    Id INT PRIMARY KEY IDENTITY(1,1),
-    StudyMaterialId INT NOT NULL FOREIGN KEY REFERENCES StudyMaterial(Id),
-    QuestionText NVARCHAR(MAX) NOT NULL,
-    Difficulty NVARCHAR(50), -- 'easy', 'medium', 'hard' (for future use)
-    CorrectOptionId INT, -- Will be set after QuestionOption table is populated
-    GeneratedBy NVARCHAR(100), -- 'openai', 'azure-openai', etc.
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-    FOREIGN KEY (StudyMaterialId) REFERENCES StudyMaterial(Id) ON DELETE CASCADE
-);
-```
-
-#### Table: QuestionOption
-```sql
-CREATE TABLE QuestionOption (
-    Id INT PRIMARY KEY IDENTITY(1,1),
-    QuestionId INT NOT NULL FOREIGN KEY REFERENCES Question(Id) ON DELETE CASCADE,
-    OptionText NVARCHAR(MAX) NOT NULL,
-    DisplayOrder INT NOT NULL, -- 1, 2, 3, 4
-    IsCorrect BIT NOT NULL DEFAULT 0, -- Exactly one option per question must be 1
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-);
-
--- Add FK from Question to QuestionOption for correct answer
-ALTER TABLE Question ADD FOREIGN KEY (CorrectOptionId) REFERENCES QuestionOption(Id);
-```
-
-#### Table: Session (Optional for MVP, can be in-memory)
-```sql
-CREATE TABLE Session (
-    Id INT PRIMARY KEY IDENTITY(1,1),
-    StudyMaterialId INT NOT NULL FOREIGN KEY REFERENCES StudyMaterial(Id),
-    SessionDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-);
-
-CREATE TABLE SessionQuestion (
-    Id INT PRIMARY KEY IDENTITY(1,1),
-    SessionId INT NOT NULL FOREIGN KEY REFERENCES Session(Id) ON DELETE CASCADE,
-    QuestionId INT NOT NULL FOREIGN KEY REFERENCES Question(Id),
-    SelectedOptionId INT FOREIGN KEY REFERENCES QuestionOption(Id),
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-);
-```
+The diagram above is conceptual; the SQLite schema will be designed when the application is implemented. Use Entity Framework Core migrations for the selected provider. A future move to SQL Server or an Azure database will require provider-specific migrations, compatibility testing, and a data migration plan.
 
 ### Design Rationale
 
@@ -217,14 +158,14 @@ CREATE TABLE SessionQuestion (
 **GET** `/practice/{studyMaterialId}/questions`
 
 **Query Parameters:**
-- `count` (optional, default 20): Number of questions to retrieve
+- `count` (optional, default 40): Number of questions to retrieve; user configuration is a future feature
 
 **Response (Success - 200):**
 ```json
 {
   "sessionId": "abc123def456",
   "studyMaterialId": 1,
-  "totalQuestions": 20,
+  "totalQuestions": 40,
   "questions": [
     {
       "questionId": 101,
@@ -252,7 +193,7 @@ CREATE TABLE SessionQuestion (
         }
       ]
     }
-    // ... 19 more questions
+    // ... 39 more questions
   ]
 }
 ```
@@ -299,7 +240,7 @@ CREATE TABLE SessionQuestion (
 ```json
 {
   "sessionId": "abc123def456",
-  "totalQuestions": 20,
+  "totalQuestions": 40,
   "results": [
     {
       "questionId": 101,
@@ -349,7 +290,7 @@ CREATE TABLE SessionQuestion (
    │
    ▼
 3. Send extracted text to AI service (OpenAI/Azure OpenAI)
-   │  - Prompt: "Generate 20 multiple-choice questions..."
+   │  - Prompt: "Generate approximately 40 multiple-choice questions..."
    │  - Each question: 4 options, 1 correct answer
    │
    ▼
@@ -360,12 +301,12 @@ CREATE TABLE SessionQuestion (
    │
    ▼
 6. Validate generated data
-   │  - Confirm 20 questions generated
+   │  - Check the generated question count against the exam target
    │  - Confirm each has exactly 4 options
    │  - Confirm exactly 1 correct answer per question
    │
    ▼
-7. Store in SQL Server
+7. Store in SQLite
    │  - Insert Question records
    │  - Insert QuestionOption records
    │  - Set CorrectOptionId
@@ -414,7 +355,7 @@ StudyZone/
 ```
 
 **Key Technologies:**
-- **Entity Framework Core:** ORM for SQL Server data access
+- **Entity Framework Core:** ORM for SQLite data access
 - **ITextSharp or iText7:** PDF text extraction
 - **HttpClient:** Call AI service API
 - **Azure SDK (optional):** If using Azure OpenAI
@@ -440,7 +381,7 @@ await _questionRepository.SaveQuestions(questions);
 
 **Example Prompt:**
 ```
-Generate 20 multiple-choice practice questions from the following study material:
+Generate approximately 40 multiple-choice practice questions from the following study material:
 
 [EXTRACTED TEXT FROM PDF]
 
@@ -468,12 +409,7 @@ Requirements:
 
 ### File Storage
 
-**MVP Options:**
-1. **Local File System:** Store PDFs in a local folder (simple, good for MVP)
-2. **Azure Blob Storage:** Store in cloud (better for production, integrates with App Service)
-3. **SQL Server:** Store as BLOB in database (simpler but larger database)
-
-**Recommendation:** Local file system for MVP; migrate to Azure Blob for post-MVP scale
+**MVP:** Store PDFs locally. Evaluate Azure storage options when planning future hosting.
 
 ---
 
@@ -541,8 +477,8 @@ public class PracticeSession
 - **Storage Path:** Keep uploaded files outside web root
 
 ### Data Storage
-- **Encryption at Rest:** SQL Server encryption (optional for MVP)
-- **Connection String:** Use secure configuration (appsettings.json with environment variables)
+- **Local Database:** Protect the SQLite file with appropriate filesystem permissions; encryption at rest is not provided by SQLite by default
+- **Configuration:** Keep secrets out of committed configuration
 - **No PII:** MVP doesn't collect user data, so no GDPR concerns
 
 ### API Security (Post-MVP)
@@ -567,43 +503,25 @@ public class PracticeSession
 ### Database Optimization
 - **Indexes:** Create indexes on StudyMaterialId, QuestionId for fast retrieval
 - **Query Optimization:** Use efficient SQL queries for random question selection
-- **Connection Pooling:** Configure appropriate pool size for concurrent users
+- **Provider Considerations:** Reassess database configuration and concurrency when selecting a future hosted database
 
 ### Scalability Considerations
 - **Async Processing:** Use background jobs for question generation (don't block user)
 - **Caching:** Cache frequently accessed questions in memory
 - **Load Testing:** Test with [TBD: estimated concurrent users] before deployment
-- **Future Scale:** Post-MVP, migrate to Azure App Service auto-scaling
+- **Future Scale:** Evaluate Azure hosting and scaling after the local MVP
 
 ---
 
 ## 10. Deployment Architecture
 
-### Azure App Service Deployment
+### MVP: Local
 
-```
-┌─────────────────────────────────────────────────────┐
-│          Azure App Service (ASP.NET Core)           │
-│    ┌───────────────────────────────────────────┐    │
-│    │  Web App Instance 1 (auto-scaled)         │    │
-│    │  - ASP.NET Core application               │    │
-│    │  - IIS hosting                            │    │
-│    └───────────────────────────────────────────┘    │
-└──────────────────────┬──────────────────────────────┘
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
-        ▼              ▼              ▼
-   ┌─────────┐   ┌────────┐   ┌────────────────┐
-   │SQL Server│   │File    │   │External AI API │
-   │Database  │   │Storage │   │(OpenAI/Azure)  │
-   └─────────┘   └────────┘   └────────────────┘
-```
+Run the app locally with SQLite, local file storage, and securely configured AI credentials. Internet access is needed for the AI service.
 
-### Environment Configuration
-- **Development:** Local SQL Server, local file storage, test AI credentials
-- **Staging:** Azure SQL Database, Azure Blob Storage, staging AI credentials
-- **Production:** Azure SQL Database, Azure Blob Storage, production AI credentials
+### Future: Azure
+
+Azure hosting is planned after the MVP. Hosting, database, storage, and deployment services remain to be selected.
 
 ### Deployment Pipeline (Post-MVP)
 - GitHub Actions CI/CD
@@ -639,17 +557,7 @@ public class PracticeSession
 ## 12. Future Extensibility
 
 ### Support for Additional Question Types
-Database schema designed to extend:
-
-```sql
-CREATE TABLE QuestionType (
-    Id INT PRIMARY KEY,
-    Name NVARCHAR(50) -- 'multiple_choice', 'short_answer', 'fill_blank'
-);
-
--- Extend Question table
-ALTER TABLE Question ADD QuestionTypeId INT FOREIGN KEY REFERENCES QuestionType(Id);
-```
+Design the question model to accommodate additional types when they are needed. The schema is not yet finalized.
 
 ### Support for Multiple Input Formats
 Extend file upload to handle `.docx`, images, URLs:
@@ -661,15 +569,7 @@ public interface IDocumentProcessor
 ```
 
 ### Internal Knowledge Layer (Post-MVP)
-Add table for internal question database:
-```sql
-CREATE TABLE KnowledgeBaseQuestion (
-    Id INT PRIMARY KEY,
-    Topic NVARCHAR(255),
-    QuestionText NVARCHAR(MAX),
-    // ... similar structure to Question
-);
-```
+Design a separate internal question source when this feature is in scope.
 
 ---
 
@@ -687,13 +587,11 @@ CREATE TABLE KnowledgeBaseQuestion (
 
 ## 14. Deployment Checklist
 
-Before production deployment:
-- [ ] SQL Server database created and migrations applied
-- [ ] Azure App Service configured and deployed
+Before local MVP use:
+- [ ] SQLite database created and migrations applied
 - [ ] AI service API key configured securely
 - [ ] File storage path configured
 - [ ] Database indexes created
-- [ ] Load testing completed
-- [ ] Security audit performed
 - [ ] Documentation complete
-- [ ] Team trained on deployment and rollback procedures
+
+Azure deployment planning is deferred until after the local MVP.

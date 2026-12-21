@@ -9,11 +9,11 @@
 | Extract text from PDF | Functional | FR1 | **Must** | MVP | Planned |
 | Generate multiple-choice questions from material | Functional | FR2 | **Must** | MVP | Planned |
 | Generate exactly 4 options per question | Functional | FR2 | **Must** | MVP | Planned |
-| Generate at least 20 questions per upload | Functional | FR2 | **Must** | MVP | Planned |
+| Target approximately 40 questions per practice exam | Functional | FR2 | **Must** | MVP | Planned |
 | Mark exactly 1 correct answer per question | Functional | FR2 | **Must** | MVP | Planned |
-| Store questions in SQL Server database | Functional | FR3 | **Must** | MVP | Planned |
+| Store questions in SQLite database | Functional | FR3 | **Must** | MVP | Planned |
 | Retrieve questions by source material | Functional | FR3 | **Must** | MVP | Planned |
-| Randomly select 20 questions for practice | Functional | FR3 | **Must** | MVP | Planned |
+| Retrieve questions for a practice exam | Functional | FR3 | **Must** | MVP | Planned |
 | Display questions with all options clearly | Functional | FR4 | **Must** | MVP | Planned |
 | Allow user to select one answer per question | Functional | FR4 | **Must** | MVP | Planned |
 | Maintain question session state | Functional | FR4 | **Must** | MVP | Planned |

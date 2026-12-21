@@ -14,7 +14,7 @@ Improve student study efficiency by automatically generating practice exam quest
 - **Material Upload:** Users upload PDF study materials
 - **Question Generation:** AI-based generation of 4-option multiple-choice questions from uploaded material
 - **Question Storage:** Generated questions persisted in database for reuse
-- **Question Display:** System randomly selects and displays 20 questions to user for practice
+- **Question Display:** System displays a practice exam targeting 40 questions
 - **User Input:** User answers selected questions
 
 ### Intentionally Excluded (Pilot)
@@ -29,21 +29,21 @@ Improve student study efficiency by automatically generating practice exam quest
 |-----------|-----------|--------|
 | **Frontend** | HTML, SCSS, JavaScript | ✅ Confirmed |
 | **Backend** | ASP.NET Core with Razor Pages/Components | ✅ Confirmed |
-| **Database** | SQL Server | ✅ Confirmed |
-| **Hosting** | Azure App Service | ✅ Confirmed |
+| **Database** | SQLite with Entity Framework Core | ✅ Confirmed for MVP |
+| **Hosting** | Local only; Azure later | ✅ Confirmed direction |
 | **Question Generation** | AI-based (LLM or service, TBD) | 🔄 Pending |
 
 ### Rationale
-- **ASP.NET Core + Razor:** Full-stack .NET ecosystem; native integration with SQL Server and Azure
-- **SQL Server:** Enterprise-grade database with strong .NET support; supports future full-text search for knowledge layer indexing
-- **Azure App Service:** Seamless integration with SQL Server and .NET; built-in scaling, monitoring, and deployment pipelines
+- **ASP.NET Core + Razor:** Full-stack .NET ecosystem with support for local development and future Azure hosting
+- **SQLite + Entity Framework Core:** Simple local database with an ORM that can support a future database provider change
+- **Hosting:** Run locally for the MVP; select Azure services when planning deployment
 
 ## 5. Design Constraints & Decisions
 
 ### Question Format
 - **MVP:** 4 multiple-choice options with 1 correct answer
 - **Scalability Requirement:** Architecture must support additional question types (short answer, fill-in-the-blank, etc.) in future iterations
-- **Selection Logic:** Random selection of 20 questions per session; no tracking of user responses in MVP
+- **Exam Size:** Target approximately 40 questions per exam; user-configurable exam size is a future feature
 
 ### Input Format
 - **MVP:** PDF files only
@@ -62,14 +62,15 @@ Improve student study efficiency by automatically generating practice exam quest
 | **Question Type Abstraction** | How should the data model and API accommodate new question types? | 🔄 Pending architecture design |
 | **Knowledge Layer Design** | When transitioning to internal knowledge sourcing, how to structure and index content? | 🔄 Future phase planning |
 | **Performance & Scale** | Expected user concurrency, question volume, and response time requirements? | 🔄 Pending requirements |
+| **Future Azure Architecture** | Which Azure hosting and database services should be used? | 🔄 Deferred to deployment planning |
 
 ## 7. MVP User Flow
 
 1. User uploads a PDF file
 2. System extracts text from PDF
-3. AI generates 20+ multiple-choice questions from extracted material
-4. System stores questions in SQL Server
-5. System randomly selects 20 questions
+3. AI generates multiple-choice questions from extracted material, targeting 40 per exam
+4. System stores questions in SQLite
+5. System displays the practice exam
 6. User views and answers questions
 7. User sees answers (tracking not in MVP)
 
